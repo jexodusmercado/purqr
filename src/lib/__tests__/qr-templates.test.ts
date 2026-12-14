@@ -63,6 +63,7 @@ describe('QR_TEMPLATES', () => {
     }
   });
 
+
   it('every override value matches the corresponding QrConfig field type constraints', () => {
     for (const template of QR_TEMPLATES) {
       const { overrides } = template;

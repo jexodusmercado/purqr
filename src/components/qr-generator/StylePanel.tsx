@@ -68,13 +68,13 @@ const DEFAULT_GRADIENT: GradientOptions = {
 };
 
 interface ColorFieldProps {
+  id: string;
   label: string;
   value: string;
   onChange: (color: string) => void;
 }
 
-function ColorField({ label, value, onChange }: ColorFieldProps) {
-  const id = label.toLowerCase().replace(/\s+/g, '-');
+function ColorField({ id, label, value, onChange }: ColorFieldProps) {
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-sm font-medium text-gray-700">
@@ -110,6 +110,8 @@ function GradientControls({
   onColorChange,
 }: GradientControlsProps) {
   const enabled = gradient !== undefined;
+  const section = label.replace(/\s*Color$/i, '');
+  const sectionSlug = section.toLowerCase().replace(/\s+/g, '-');
 
   function handleToggle(checked: boolean) {
     if (checked) {
@@ -130,34 +132,41 @@ function GradientControls({
   return (
     <div className="flex flex-col gap-3">
       {!enabled && (
-        <ColorField label={label} value={fallbackColor} onChange={onColorChange} />
+        <ColorField
+          id={`${sectionSlug}-color`}
+          label={label}
+          value={fallbackColor}
+          onChange={onColorChange}
+        />
       )}
 
-      <label className="flex items-center gap-2 cursor-pointer select-none">
+      <label htmlFor={`${sectionSlug}-gradient-enabled`} className="flex items-center gap-2 cursor-pointer select-none">
         <input
+          id={`${sectionSlug}-gradient-enabled`}
           type="checkbox"
           checked={enabled}
           onChange={(e) => handleToggle(e.target.checked)}
           className="h-4 w-4 rounded border-gray-300 text-blue-600"
         />
-        <span className="text-sm font-medium text-gray-700">Use Gradient</span>
+        <span className="text-sm font-medium text-gray-700">Use {section} Gradient</span>
       </label>
 
       {enabled && gradient && (
         <div className="ml-6 flex flex-col gap-3 border-l-2 border-blue-100 pl-4">
           <Select
-            label="Gradient Type"
+            id={`${sectionSlug}-gradient-type`}
+            label={`${section} Gradient Type`}
             options={GRADIENT_TYPE_OPTIONS}
             value={gradient.type}
             onChange={(e) => onGradientChange({ ...gradient, type: e.target.value as 'linear' | 'radial' })}
           />
           <div className="flex flex-col gap-1">
-            <label htmlFor={`${label.toLowerCase().replace(/\s+/g, '-')}-rotation`} className="text-sm font-medium text-gray-700">
-              Rotation (0–360°)
+            <label htmlFor={`${sectionSlug}-gradient-rotation`} className="text-sm font-medium text-gray-700">
+              {section} Gradient Rotation (0–360°)
             </label>
             <div className="flex items-center gap-3">
               <input
-                id={`${label.toLowerCase().replace(/\s+/g, '-')}-rotation`}
+                id={`${sectionSlug}-gradient-rotation`}
                 type="range"
                 min={0}
                 max={360}
@@ -171,12 +180,14 @@ function GradientControls({
             </div>
           </div>
           <ColorField
-            label="Start Color"
+            id={`${sectionSlug}-gradient-start-color`}
+            label={`${section} Gradient Start Color`}
             value={gradient.colorStops[0]?.color ?? '#000000'}
             onChange={(color) => handleColorStop(0, color)}
           />
           <ColorField
-            label="End Color"
+            id={`${sectionSlug}-gradient-end-color`}
+            label={`${section} Gradient End Color`}
             value={gradient.colorStops[1]?.color ?? '#ffffff'}
             onChange={(color) => handleColorStop(1, color)}
           />
@@ -190,7 +201,7 @@ export function StylePanel() {
   const store = useQrStore();
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3" data-testid="customization-panel">
 
       {/* Dot Style */}
       <details open>
@@ -381,6 +392,7 @@ export function StylePanel() {
           {store.shadow.enabled && (
             <div className="ml-6 flex flex-col gap-3 border-l-2 border-blue-100 pl-4">
               <ColorField
+                id="shadow-color"
                 label="Shadow Color"
                 value={store.shadow.color}
                 onChange={(color) => store.setShadow({ ...store.shadow, color })}

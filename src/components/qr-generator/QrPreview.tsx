@@ -2,19 +2,15 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useQrStore } from '../../stores/qr-store';
-import {
-  buildLibraryOptions,
-  createQrInstance,
-  updateQrInstance,
-} from '../../lib/qr-engine';
+import { buildLibraryOptions, createQrInstance } from '../../lib/qr-engine';
 import { buildShadowExtension } from '../../lib/qr-extension';
 
 const PREVIEW_SIZE = 300;
 
 export function QrPreview() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const instanceRef = useRef<any>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const renderIdRef = useRef(0);
   const [renderError, setRenderError] = useState<string | null>(null);
 
   const store = useQrStore();
@@ -43,51 +39,43 @@ export function QrPreview() {
   } = store;
 
   useEffect(() => {
+    const renderId = ++renderIdRef.current;
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
     }
 
-    timeoutRef.current = setTimeout(async () => {
-      if (!containerRef.current) return;
-
-      if (!data) {
-        if (instanceRef.current) {
-          containerRef.current.innerHTML = '';
-          instanceRef.current = null;
-        }
-        setRenderError(null);
-        return;
+    if (!data) {
+      if (containerRef.current) {
+        containerRef.current.innerHTML = '';
       }
+      setRenderError(null);
+      return;
+    }
+
+    timeoutRef.current = setTimeout(async () => {
+      const container = containerRef.current;
+      if (!container || renderId !== renderIdRef.current) return;
 
       try {
-        const baseOptions = buildLibraryOptions(store, PREVIEW_SIZE);
-        // Shadow requires SVG rendering so drop-shadow filters can be applied
-        const options = shadow.enabled ? { ...baseOptions, type: 'svg' } : baseOptions;
-
-        if (!instanceRef.current) {
-          instanceRef.current = await createQrInstance(
-            containerRef.current,
-            options
-          );
-        } else {
-          await updateQrInstance(instanceRef.current, options);
+        const options = { ...buildLibraryOptions(store, PREVIEW_SIZE), type: 'svg' };
+        container.innerHTML = '';
+        const instance = await createQrInstance(container, options);
+        if (renderId !== renderIdRef.current) {
+          container.innerHTML = '';
+          return;
         }
-
-        // Apply or remove shadow extension after create/update
         if (shadow.enabled) {
           const ext = buildShadowExtension(shadow);
-          if (ext) instanceRef.current.applyExtension(ext);
-        } else {
-          instanceRef.current.deleteExtension();
+          if (ext) instance.applyExtension(ext);
         }
-
         setRenderError(null);
       } catch {
-        containerRef.current.innerHTML = '';
-        instanceRef.current = null;
-        setRenderError('Preview failed. Check your logo or try again.');
+        if (renderId === renderIdRef.current && containerRef.current) {
+          containerRef.current.innerHTML = '';
+          setRenderError('Preview failed. Check your logo or try again.');
+        }
       }
-    }, 300);
+    }, 150);
 
     return () => {
       if (timeoutRef.current) {
@@ -118,7 +106,6 @@ export function QrPreview() {
     shadow,
   ]);
 
-  // Cleanup on unmount
   useEffect(() => {
     const container = containerRef.current;
     return () => {
@@ -128,7 +115,6 @@ export function QrPreview() {
       if (container) {
         container.innerHTML = '';
       }
-      instanceRef.current = null;
     };
   }, []);
 
@@ -139,6 +125,7 @@ export function QrPreview() {
     >
       <div
         ref={containerRef}
+        data-testid="qr-preview"
         style={{ width: `${PREVIEW_SIZE}px`, height: `${PREVIEW_SIZE}px` }}
         className="absolute inset-0"
       />

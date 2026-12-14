@@ -106,6 +106,7 @@ describe('createShadowExtension', () => {
     const filters = svg.querySelectorAll('#purqr-shadow');
     expect(filters.length).toBe(1);
   });
+
 });
 
 describe('buildShadowExtension', () => {

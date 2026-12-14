@@ -127,6 +127,7 @@ export const useQrStore = create<QrStore>()(
     {
       name: 'purqr-config',
       version: 1,
+      skipHydration: true,
       migrate: (persistedState: unknown, version: number) => {
         if (version === 0) {
           return { ...DEFAULT_STATE, ...(persistedState as object) };

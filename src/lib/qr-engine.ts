@@ -1,6 +1,13 @@
-import type { QrConfig } from '../types/qr-options';
+import type { GradientOptions, QrConfig } from '../types/qr-options';
 
 type QRCodeStylingInstance = any; // dynamic import — no static type available
+
+function toLibraryGradient(gradient: GradientOptions) {
+  return {
+    ...gradient,
+    rotation: (gradient.rotation * Math.PI) / 180,
+  };
+}
 
 export function buildLibraryOptions(state: QrConfig, size?: number): object {
   const resolvedSize = size ?? state.downloadSize;
@@ -15,22 +22,22 @@ export function buildLibraryOptions(state: QrConfig, size?: number): object {
     dotsOptions: {
       type: state.dotType,
       color: state.dotColor,
-      ...(state.dotGradient ? { gradient: state.dotGradient } : {}),
+      ...(state.dotGradient ? { gradient: toLibraryGradient(state.dotGradient) } : {}),
     },
     cornersSquareOptions: {
       type: state.cornerSquareType,
       color: state.cornerSquareColor,
-      ...(state.cornerSquareGradient ? { gradient: state.cornerSquareGradient } : {}),
+      ...(state.cornerSquareGradient ? { gradient: toLibraryGradient(state.cornerSquareGradient) } : {}),
     },
     cornersDotOptions: {
       type: state.cornerDotType,
       color: state.cornerDotColor,
-      ...(state.cornerDotGradient ? { gradient: state.cornerDotGradient } : {}),
+      ...(state.cornerDotGradient ? { gradient: toLibraryGradient(state.cornerDotGradient) } : {}),
     },
     backgroundOptions: {
       color: state.backgroundColor,
       round: state.backgroundRound,
-      ...(state.backgroundGradient ? { gradient: state.backgroundGradient } : {}),
+      ...(state.backgroundGradient ? { gradient: toLibraryGradient(state.backgroundGradient) } : {}),
     },
     ...(state.logo ? {
       image: state.logo,
@@ -51,11 +58,4 @@ export async function createQrInstance(
   const instance = new QRCodeStyling(options);
   instance.append(container);
   return instance;
-}
-
-export async function updateQrInstance(
-  instance: QRCodeStylingInstance,
-  options: object
-): Promise<void> {
-  instance.update(options);
 }
