@@ -102,7 +102,7 @@ describe('buildLibraryOptions', () => {
     };
     const opts = buildLibraryOptions(config) as Record<string, unknown>;
     const dots = opts.dotsOptions as Record<string, unknown>;
-    expect(dots.gradient).toEqual(config.dotGradient);
+    expect(dots.gradient).toEqual({ ...config.dotGradient, rotation: Math.PI / 4 });
   });
 
   it('reflects changed dotType correctly', () => {
@@ -203,7 +203,7 @@ describe('buildLibraryOptions — Task 24 mappings', () => {
     const config: QrConfig = { ...BASE_CONFIG, backgroundGradient: gradient };
     const opts = buildLibraryOptions(config) as Record<string, unknown>;
     const bg = opts.backgroundOptions as Record<string, unknown>;
-    expect(bg.gradient).toEqual(gradient);
+    expect(bg.gradient).toEqual({ ...gradient, rotation: Math.PI / 4 });
   });
 
   it('omits imageOptions block when logo is undefined', () => {

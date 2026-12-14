@@ -3,6 +3,14 @@ import type { ShadowOptions } from '../types/qr-options';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const FILTER_ID = 'purqr-shadow';
 
+function isBackgroundNode(node: Node): boolean {
+  if (node.nodeType !== 1) return false;
+  const element = node as Element;
+  if (element.tagName.toLowerCase() !== 'rect') return false;
+  const clipPath = element.getAttribute('clip-path') ?? '';
+  return clipPath.includes('clip-path-background-color-');
+}
+
 /**
  * Creates an SVG extension function that applies a drop shadow filter.
  * The returned function is called by qr-code-styling's applyExtension API
@@ -25,6 +33,16 @@ export function createShadowExtension(shadow: ShadowOptions): (svg: SVGElement, 
       defs.removeChild(existing);
     }
 
+    const existingGroup = Array.from(svg.children).find(
+      (child) => child.tagName.toLowerCase() === 'g' && child.getAttribute('filter') === `url(#${FILTER_ID})`
+    );
+    if (existingGroup) {
+      Array.from(existingGroup.childNodes).forEach((child) => {
+        svg.insertBefore(child, existingGroup);
+      });
+      svg.removeChild(existingGroup);
+    }
+
     // Create <filter>
     const filter = document.createElementNS(SVG_NS, 'filter');
     filter.setAttribute('id', FILTER_ID);
@@ -44,15 +62,15 @@ export function createShadowExtension(shadow: ShadowOptions): (svg: SVGElement, 
     filter.appendChild(feDropShadow);
     defs.appendChild(filter);
 
-    // Wrap all non-<defs> children in <g filter="url(#purqr-shadow)">
-    const nonDefsChildren = Array.from(svg.childNodes).filter(
-      (node) => node !== defs
+    // Wrap QR content in <g filter="url(#purqr-shadow)">, leaving the opaque background outside
+    const contentChildren = Array.from(svg.childNodes).filter(
+      (node) => node !== defs && !isBackgroundNode(node)
     );
 
-    if (nonDefsChildren.length > 0) {
+    if (contentChildren.length > 0) {
       const g = document.createElementNS(SVG_NS, 'g');
       g.setAttribute('filter', `url(#${FILTER_ID})`);
-      nonDefsChildren.forEach((child) => {
+      contentChildren.forEach((child) => {
         svg.removeChild(child);
         g.appendChild(child);
       });

@@ -9,6 +9,26 @@ const VALID_SHAPES: QrShape[] = ['square', 'circle'];
 
 const PROTECTED_FIELDS: (keyof QrConfig)[] = ['data', 'downloadSize', 'logo', 'errorCorrectionLevel'];
 
+const STYLE_FIELDS: (keyof QrConfig)[] = [
+  'dotType',
+  'dotColor',
+  'dotGradient',
+  'cornerSquareType',
+  'cornerSquareColor',
+  'cornerSquareGradient',
+  'cornerDotType',
+  'cornerDotColor',
+  'cornerDotGradient',
+  'backgroundColor',
+  'backgroundGradient',
+  'backgroundRound',
+  'shape',
+  'imageSize',
+  'imageMargin',
+  'hideBackgroundDots',
+  'shadow',
+];
+
 describe('QR_TEMPLATES', () => {
   it('exports at least 6 templates', () => {
     expect(QR_TEMPLATES.length).toBeGreaterThanOrEqual(6);
@@ -60,6 +80,14 @@ describe('QR_TEMPLATES', () => {
   it('no template overrides errorCorrectionLevel', () => {
     for (const template of QR_TEMPLATES) {
       expect('errorCorrectionLevel' in template.overrides).toBe(false);
+    }
+  });
+
+  it('every template fully defines the style Customization', () => {
+    for (const template of QR_TEMPLATES) {
+      for (const field of STYLE_FIELDS) {
+        expect(field in template.overrides).toBe(true);
+      }
     }
   });
 

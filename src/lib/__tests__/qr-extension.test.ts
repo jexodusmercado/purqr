@@ -105,6 +105,22 @@ describe('createShadowExtension', () => {
     ext(svg, {}); // second call
     const filters = svg.querySelectorAll('#purqr-shadow');
     expect(filters.length).toBe(1);
+    expect(svg.querySelectorAll('g[filter]').length).toBe(1);
+  });
+
+  it('leaves the opaque background rect outside the filtered group', () => {
+    const ext = createShadowExtension(ENABLED_SHADOW);
+    const svg = makeSvg();
+    const background = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    background.setAttribute('clip-path', "url('#clip-path-background-color-0')");
+    svg.insertBefore(background, svg.firstChild);
+
+    ext(svg, {});
+
+    const g = svg.querySelector('g[filter]');
+    expect(g).not.toBeNull();
+    expect(g!.querySelector('rect[clip-path*="clip-path-background-color-"]')).toBeNull();
+    expect(svg.querySelector(':scope > rect[clip-path*="clip-path-background-color-"]')).toBe(background);
   });
 });
 
