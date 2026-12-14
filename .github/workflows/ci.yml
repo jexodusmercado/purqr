@@ -44,6 +44,7 @@ jobs:
         with:
           name: next-build
           path: .next
+          include-hidden-files: true
           retention-days: 1
 
       - name: Audit
@@ -52,6 +53,7 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     needs: ci
+    if: always()
 
     steps:
       - name: Checkout
