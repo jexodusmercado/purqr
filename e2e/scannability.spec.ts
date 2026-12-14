@@ -8,6 +8,7 @@ import {
   enterUrl,
   isBlue,
   openApp,
+  openSection,
   summarizePreview,
 } from './helpers';
 
@@ -29,7 +30,7 @@ test.describe('Scannability journey', () => {
     await page.getByLabel('Download Size', { exact: true }).selectOption('512');
     await page.getByRole('button', { name: 'Ocean Dots', exact: true }).click();
     await page.locator('input[type="file"]').setInputFiles(LOGO_PNG);
-    await page.locator('summary', { hasText: 'Effects' }).click();
+    await openSection(page, 'Effects');
     await page.getByLabel('Enable Drop Shadow', { exact: true }).check();
 
     await expect.poll(async () => (await summarizePreview(page)).images.length).toBe(1);

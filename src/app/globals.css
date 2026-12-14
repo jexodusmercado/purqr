@@ -1,3 +1,80 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  --color-ink: #0b1b3a;
+  --color-cobalt: #1b4fd8;
+  --color-crimson: #d7263d;
+  --color-sun: #f5c518;
+  --color-armor: #eef3fa;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background-color: var(--color-armor);
+    color: var(--color-ink);
+    background-image:
+      radial-gradient(circle at 10% -10%, rgba(27, 79, 216, 0.1), transparent 40%),
+      radial-gradient(circle at 95% 0%, rgba(215, 38, 61, 0.07), transparent 34%),
+      linear-gradient(rgba(11, 27, 58, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(11, 27, 58, 0.035) 1px, transparent 1px);
+    background-size: auto, auto, 32px 32px, 32px 32px;
+    background-attachment: fixed;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  summary:focus-visible,
+  [role="button"]:focus-visible {
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: 2px;
+  }
+
+  input[type="range"],
+  input[type="checkbox"] {
+    accent-color: var(--color-cobalt);
+  }
+
+  input[type="range"] {
+    height: 1.25rem;
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .chamfer {
+    clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 0 100%);
+  }
+
+  .preview-stage {
+    background-color: #0b1b3a;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 374px) {
+  .qr-preview-scaler {
+    transform: scale(0.8);
+    transform-origin: top center;
+    margin-bottom: -60px;
+  }
+}

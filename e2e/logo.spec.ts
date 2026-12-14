@@ -9,6 +9,7 @@ import {
   downloadExport,
   enterUrl,
   openApp,
+  openSection,
   summarizePreview,
   summarizeSvgText,
 } from './helpers';
@@ -21,6 +22,7 @@ test.describe('Logo journey', () => {
   test.beforeEach(async ({ page }) => {
     await openApp(page);
     await enterUrl(page);
+    await openSection(page, 'Logo Options');
   });
 
   test('a valid PNG logo renders in the Preview, sets error correction H, and shows its name', async ({ page }) => {

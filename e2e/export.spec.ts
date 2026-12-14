@@ -12,6 +12,7 @@ import {
   gradientById,
   isRed,
   openApp,
+  openSection,
   readPdfMediaBox,
   summarizePreview,
   summarizeSvgText,
@@ -57,11 +58,12 @@ test.describe('Export journey', () => {
     await page.getByLabel('Corner Square Color', { exact: true }).fill('#00ff00');
     await page.getByLabel('Corner Dot Style', { exact: true }).selectOption('dot');
     await page.getByLabel('Corner Dot Color', { exact: true }).fill('#0000ff');
+    await openSection(page, 'Background');
     await page.getByLabel('Background Color', { exact: true }).fill('#ffee00');
     await page.getByLabel('Background Rounding (0–1)', { exact: true }).fill('0.5');
     await page.getByLabel('QR Shape', { exact: true }).selectOption('circle');
     await page.locator('input[type="file"]').setInputFiles(LOGO_PNG);
-    await page.locator('summary', { hasText: 'Effects' }).click();
+    await openSection(page, 'Effects');
     await page.getByLabel('Enable Drop Shadow', { exact: true }).check();
     await page.getByLabel('Shadow Color', { exact: true }).fill('#ff0000');
     await page.getByLabel('Opacity (0–1)', { exact: true }).fill('0.8');
@@ -190,7 +192,7 @@ test.describe('Export journey — drop shadow', () => {
     await openApp(page);
     await enterUrl(page);
     await page.getByLabel('Download Size', { exact: true }).selectOption('256');
-    await page.locator('summary', { hasText: 'Effects' }).click();
+    await openSection(page, 'Effects');
     await page.getByLabel('Enable Drop Shadow', { exact: true }).check();
     await page.getByLabel('Shadow Color', { exact: true }).fill('#ff0000');
     await page.getByLabel('Opacity (0–1)', { exact: true }).fill('1');

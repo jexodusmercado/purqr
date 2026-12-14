@@ -8,9 +8,12 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantClasses: Record<Variant, string> = {
-  primary: 'bg-blue-600 text-white hover:bg-blue-700 border border-transparent',
-  secondary: 'bg-gray-200 text-gray-900 hover:bg-gray-300 border border-transparent',
-  outline: 'bg-transparent text-gray-900 hover:bg-gray-50 border border-gray-300',
+  primary:
+    'bg-cobalt text-white border border-cobalt-700/30 hover:bg-cobalt-600 active:bg-cobalt-700 shadow-sm',
+  secondary:
+    'bg-armor-100 text-ink border border-armor-300 hover:bg-armor-200 active:bg-armor-300',
+  outline:
+    'bg-white text-ink border border-armor-300 hover:border-cobalt-300 hover:bg-cobalt-50 active:bg-cobalt-100',
 };
 
 export function Button({
@@ -27,9 +30,9 @@ export function Button({
     <button
       disabled={isDisabled}
       className={[
-        'inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors',
+        'inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md text-sm font-semibold tracking-wide transition-colors duration-150',
         variantClasses[variant],
-        isDisabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
+        isDisabled ? 'opacity-45 cursor-not-allowed shadow-none' : 'cursor-pointer',
         className,
       ].join(' ')}
       {...props}

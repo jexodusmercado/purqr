@@ -40,6 +40,15 @@ export async function enterUrl(page: Page, url = TEST_URL): Promise<void> {
   await waitForPreview(page);
 }
 
+export async function openSection(page: Page, name: string): Promise<void> {
+  const summary = page.locator('summary', { hasText: name });
+  const details = summary.locator('..');
+  if ((await details.getAttribute('open')) === null) {
+    await summary.click();
+  }
+  await expect(details).toHaveAttribute('open', '');
+}
+
 export async function downloadExport(
   page: Page,
   format: 'PNG' | 'SVG' | 'PDF',

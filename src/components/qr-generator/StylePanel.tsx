@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, type ReactNode } from 'react';
 import { useQrStore } from '../../stores/qr-store';
 import { Select } from '../ui/Select';
 import { LogoUpload } from './LogoUpload';
@@ -67,6 +68,53 @@ const DEFAULT_GRADIENT: GradientOptions = {
   ],
 };
 
+const FIELD_LABEL_CLASS = 'text-sm font-medium text-ink-700';
+
+interface SectionProps {
+  title: string;
+  defaultOpen?: boolean;
+  openSignal?: boolean;
+  children: ReactNode;
+}
+
+function Section({ title, defaultOpen = false, openSignal, children }: SectionProps) {
+  const [open, setOpen] = useState(defaultOpen);
+  const [prevSignal, setPrevSignal] = useState(openSignal);
+
+  if (openSignal !== prevSignal) {
+    setPrevSignal(openSignal);
+    if (openSignal) setOpen(true);
+  }
+
+  return (
+    <details
+      open={open}
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+      className="group rounded-md border border-armor-200 bg-armor-50/60"
+    >
+      <summary className="flex cursor-pointer select-none list-none items-center justify-between gap-2 px-3.5 py-2.5 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
+        <span>{title}</span>
+        <svg
+          className={[
+            'h-4 w-4 shrink-0 text-ink-400 transition-transform duration-150',
+            open ? 'rotate-180' : '',
+          ].join(' ')}
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          aria-hidden="true"
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" d="M4 6l4 4 4-4" />
+        </svg>
+      </summary>
+      <div className="flex flex-col gap-4 border-t border-armor-200 px-3.5 pb-4 pt-3.5">
+        {children}
+      </div>
+    </details>
+  );
+}
+
 interface ColorFieldProps {
   id: string;
   label: string;
@@ -76,8 +124,8 @@ interface ColorFieldProps {
 
 function ColorField({ id, label, value, onChange }: ColorFieldProps) {
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium text-gray-700">
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className={FIELD_LABEL_CLASS}>
         {label}
       </label>
       <div className="flex items-center gap-2">
@@ -86,11 +134,74 @@ function ColorField({ id, label, value, onChange }: ColorFieldProps) {
           type="color"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="h-9 w-14 cursor-pointer rounded border border-gray-300 p-1"
+          className="h-9 w-12 cursor-pointer rounded-sm border border-armor-300 bg-white p-1"
         />
-        <span className="font-mono text-sm text-gray-500">{value.toUpperCase()}</span>
+        <span className="rounded-sm border border-armor-200 bg-white px-2 py-1 font-mono text-xs text-ink-600">
+          {value.toUpperCase()}
+        </span>
       </div>
     </div>
+  );
+}
+
+interface RangeFieldProps {
+  id: string;
+  label: string;
+  min: number;
+  max: number;
+  step?: number;
+  value: number;
+  display: string;
+  onChange: (value: number) => void;
+}
+
+function RangeField({ id, label, min, max, step, value, display, onChange }: RangeFieldProps) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-center justify-between gap-2">
+        <label htmlFor={id} className={FIELD_LABEL_CLASS}>
+          {label}
+        </label>
+        <span
+          aria-hidden="true"
+          className="min-w-[3rem] rounded-sm border border-armor-200 bg-white px-1.5 py-0.5 text-right font-mono text-[11px] text-ink-600"
+        >
+          {display}
+        </span>
+      </div>
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="w-full"
+      />
+    </div>
+  );
+}
+
+interface CheckboxFieldProps {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  children: ReactNode;
+  id?: string;
+}
+
+function CheckboxField({ checked, onChange, children, id }: CheckboxFieldProps) {
+  return (
+    <label htmlFor={id} className="flex cursor-pointer select-none items-center gap-2.5">
+      <input
+        id={id}
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="h-4 w-4 rounded-sm border-armor-300"
+      />
+      <span className={FIELD_LABEL_CLASS}>{children}</span>
+    </label>
   );
 }
 
@@ -140,19 +251,16 @@ function GradientControls({
         />
       )}
 
-      <label htmlFor={`${sectionSlug}-gradient-enabled`} className="flex items-center gap-2 cursor-pointer select-none">
-        <input
-          id={`${sectionSlug}-gradient-enabled`}
-          type="checkbox"
-          checked={enabled}
-          onChange={(e) => handleToggle(e.target.checked)}
-          className="h-4 w-4 rounded border-gray-300 text-blue-600"
-        />
-        <span className="text-sm font-medium text-gray-700">Use {section} Gradient</span>
-      </label>
+      <CheckboxField
+        id={`${sectionSlug}-gradient-enabled`}
+        checked={enabled}
+        onChange={handleToggle}
+      >
+        Use {section} Gradient
+      </CheckboxField>
 
       {enabled && gradient && (
-        <div className="ml-6 flex flex-col gap-3 border-l-2 border-blue-100 pl-4">
+        <div className="ml-3 flex flex-col gap-3 border-l-2 border-cobalt-200 pl-4">
           <Select
             id={`${sectionSlug}-gradient-type`}
             label={`${section} Gradient Type`}
@@ -160,25 +268,15 @@ function GradientControls({
             value={gradient.type}
             onChange={(e) => onGradientChange({ ...gradient, type: e.target.value as 'linear' | 'radial' })}
           />
-          <div className="flex flex-col gap-1">
-            <label htmlFor={`${sectionSlug}-gradient-rotation`} className="text-sm font-medium text-gray-700">
-              {section} Gradient Rotation (0–360°)
-            </label>
-            <div className="flex items-center gap-3">
-              <input
-                id={`${sectionSlug}-gradient-rotation`}
-                type="range"
-                min={0}
-                max={360}
-                value={gradient.rotation}
-                onChange={(e) => onGradientChange({ ...gradient, rotation: Number(e.target.value) })}
-                className="flex-1"
-              />
-              <span className="w-12 text-right font-mono text-sm text-gray-500">
-                {gradient.rotation}°
-              </span>
-            </div>
-          </div>
+          <RangeField
+            id={`${sectionSlug}-gradient-rotation`}
+            label={`${section} Gradient Rotation (0–360°)`}
+            min={0}
+            max={360}
+            value={gradient.rotation}
+            display={`${gradient.rotation}°`}
+            onChange={(rotation) => onGradientChange({ ...gradient, rotation })}
+          />
           <ColorField
             id={`${sectionSlug}-gradient-start-color`}
             label={`${section} Gradient Start Color`}
@@ -203,301 +301,179 @@ export function StylePanel() {
   return (
     <div className="flex flex-col gap-3" data-testid="customization-panel">
 
-      {/* Dot Style */}
-      <details open>
-        <summary className="cursor-pointer select-none text-sm font-semibold text-gray-800 py-1">
-          Dot Style
-        </summary>
-        <div className="mt-3 flex flex-col gap-4 pl-1">
-          <Select
-            label="Dot Style"
-            options={DOT_TYPE_OPTIONS}
-            value={store.dotType}
-            onChange={(e) => store.setDotType(e.target.value as DotType)}
-          />
-          <GradientControls
-            label="Dot Color"
-            gradient={store.dotGradient}
-            fallbackColor={store.dotColor}
-            onGradientChange={store.setDotGradient}
-            onColorChange={store.setDotColor}
-          />
-        </div>
-      </details>
+      <Section title="Dot Style" defaultOpen>
+        <Select
+          label="Dot Style"
+          options={DOT_TYPE_OPTIONS}
+          value={store.dotType}
+          onChange={(e) => store.setDotType(e.target.value as DotType)}
+        />
+        <GradientControls
+          label="Dot Color"
+          gradient={store.dotGradient}
+          fallbackColor={store.dotColor}
+          onGradientChange={store.setDotGradient}
+          onColorChange={store.setDotColor}
+        />
+      </Section>
 
-      <hr className="border-gray-100" />
+      <Section title="Finder Patterns" defaultOpen>
+        <Select
+          label="Corner Square Style"
+          options={CORNER_SQUARE_TYPE_OPTIONS}
+          value={store.cornerSquareType}
+          onChange={(e) => store.setCornerSquareType(e.target.value as CornerSquareType)}
+        />
+        <GradientControls
+          label="Corner Square Color"
+          gradient={store.cornerSquareGradient}
+          fallbackColor={store.cornerSquareColor}
+          onGradientChange={store.setCornerSquareGradient}
+          onColorChange={store.setCornerSquareColor}
+        />
+        <Select
+          label="Corner Dot Style"
+          options={CORNER_DOT_TYPE_OPTIONS}
+          value={store.cornerDotType}
+          onChange={(e) => store.setCornerDotType(e.target.value as CornerDotType)}
+        />
+        <GradientControls
+          label="Corner Dot Color"
+          gradient={store.cornerDotGradient}
+          fallbackColor={store.cornerDotColor}
+          onGradientChange={store.setCornerDotGradient}
+          onColorChange={store.setCornerDotColor}
+        />
+      </Section>
 
-      {/* Finder Patterns */}
-      <details open>
-        <summary className="cursor-pointer select-none text-sm font-semibold text-gray-800 py-1">
-          Finder Patterns
-        </summary>
-        <div className="mt-3 flex flex-col gap-4 pl-1">
-          <Select
-            label="Corner Square Style"
-            options={CORNER_SQUARE_TYPE_OPTIONS}
-            value={store.cornerSquareType}
-            onChange={(e) => store.setCornerSquareType(e.target.value as CornerSquareType)}
-          />
-          <GradientControls
-            label="Corner Square Color"
-            gradient={store.cornerSquareGradient}
-            fallbackColor={store.cornerSquareColor}
-            onGradientChange={store.setCornerSquareGradient}
-            onColorChange={store.setCornerSquareColor}
-          />
-          <Select
-            label="Corner Dot Style"
-            options={CORNER_DOT_TYPE_OPTIONS}
-            value={store.cornerDotType}
-            onChange={(e) => store.setCornerDotType(e.target.value as CornerDotType)}
-          />
-          <GradientControls
-            label="Corner Dot Color"
-            gradient={store.cornerDotGradient}
-            fallbackColor={store.cornerDotColor}
-            onGradientChange={store.setCornerDotGradient}
-            onColorChange={store.setCornerDotColor}
-          />
-        </div>
-      </details>
+      <Section title="Background">
+        <GradientControls
+          label="Background Color"
+          gradient={store.backgroundGradient}
+          fallbackColor={store.backgroundColor}
+          onGradientChange={store.setBackgroundGradient}
+          onColorChange={store.setBackgroundColor}
+        />
+        <RangeField
+          id="background-round"
+          label="Background Rounding (0–1)"
+          min={0}
+          max={1}
+          step={0.01}
+          value={store.backgroundRound}
+          display={store.backgroundRound.toFixed(2)}
+          onChange={store.setBackgroundRound}
+        />
+        <Select
+          label="QR Shape"
+          options={QR_SHAPE_OPTIONS}
+          value={store.shape}
+          onChange={(e) => store.setShape(e.target.value as QrShape)}
+        />
+      </Section>
 
-      <hr className="border-gray-100" />
-
-      {/* Background */}
-      <details open>
-        <summary className="cursor-pointer select-none text-sm font-semibold text-gray-800 py-1">
-          Background
-        </summary>
-        <div className="mt-3 flex flex-col gap-4 pl-1">
-          <GradientControls
-            label="Background Color"
-            gradient={store.backgroundGradient}
-            fallbackColor={store.backgroundColor}
-            onGradientChange={store.setBackgroundGradient}
-            onColorChange={store.setBackgroundColor}
-          />
-          <div className="flex flex-col gap-1">
-            <label htmlFor="background-round" className="text-sm font-medium text-gray-700">
-              Background Rounding (0–1)
-            </label>
-            <div className="flex items-center gap-3">
-              <input
-                id="background-round"
-                type="range"
-                min={0}
-                max={1}
-                step={0.01}
-                value={store.backgroundRound}
-                onChange={(e) => store.setBackgroundRound(Number(e.target.value))}
-                className="flex-1"
-              />
-              <span className="w-12 text-right font-mono text-sm text-gray-500">
-                {store.backgroundRound.toFixed(2)}
-              </span>
-            </div>
-          </div>
-          <Select
-            label="QR Shape"
-            options={QR_SHAPE_OPTIONS}
-            value={store.shape}
-            onChange={(e) => store.setShape(e.target.value as QrShape)}
-          />
-        </div>
-      </details>
-
-      <hr className="border-gray-100" />
-
-      {/* Logo Options — only show controls when logo is present */}
-      <details open={!!store.logo}>
-        <summary className="cursor-pointer select-none text-sm font-semibold text-gray-800 py-1">
-          Logo Options
-        </summary>
-        <div className="mt-3 flex flex-col gap-4 pl-1">
-          <LogoUpload />
-          {store.logo && (
-            <>
-              <div className="flex flex-col gap-1">
-                <label htmlFor="image-size" className="text-sm font-medium text-gray-700">
-                  Logo Size (0.1–0.5)
-                </label>
-                <div className="flex items-center gap-3">
-                  <input
-                    id="image-size"
-                    type="range"
-                    min={0.1}
-                    max={0.5}
-                    step={0.01}
-                    value={store.imageSize}
-                    onChange={(e) => store.setImageSize(Number(e.target.value))}
-                    className="flex-1"
-                  />
-                  <span className="w-12 text-right font-mono text-sm text-gray-500">
-                    {store.imageSize.toFixed(2)}
-                  </span>
-                </div>
-              </div>
-              <div className="flex flex-col gap-1">
-                <label htmlFor="image-margin" className="text-sm font-medium text-gray-700">
-                  Logo Margin (0–50px)
-                </label>
-                <div className="flex items-center gap-3">
-                  <input
-                    id="image-margin"
-                    type="range"
-                    min={0}
-                    max={50}
-                    step={1}
-                    value={store.imageMargin}
-                    onChange={(e) => store.setImageMargin(Number(e.target.value))}
-                    className="flex-1"
-                  />
-                  <span className="w-12 text-right font-mono text-sm text-gray-500">
-                    {store.imageMargin}px
-                  </span>
-                </div>
-              </div>
-              <label className="flex items-center gap-2 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={store.hideBackgroundDots}
-                  onChange={(e) => store.setHideBackgroundDots(e.target.checked)}
-                  className="h-4 w-4 rounded border-gray-300 text-blue-600"
-                />
-                <span className="text-sm font-medium text-gray-700">Hide Background Dots Under Logo</span>
-              </label>
-            </>
-          )}
-        </div>
-      </details>
-
-      <hr className="border-gray-100" />
-
-      {/* Effects — closed by default */}
-      <details>
-        <summary className="cursor-pointer select-none text-sm font-semibold text-gray-800 py-1">
-          Effects
-        </summary>
-        <div className="mt-3 flex flex-col gap-4 pl-1">
-          <label className="flex items-center gap-2 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={store.shadow.enabled}
-              onChange={(e) => store.setShadow({ ...store.shadow, enabled: e.target.checked })}
-              className="h-4 w-4 rounded border-gray-300 text-blue-600"
+      <Section title="Logo Options" defaultOpen={!!store.logo} openSignal={!!store.logo}>
+        <LogoUpload />
+        {store.logo && (
+          <>
+            <RangeField
+              id="image-size"
+              label="Logo Size (0.1–0.5)"
+              min={0.1}
+              max={0.5}
+              step={0.01}
+              value={store.imageSize}
+              display={store.imageSize.toFixed(2)}
+              onChange={store.setImageSize}
             />
-            <span className="text-sm font-medium text-gray-700">Enable Drop Shadow</span>
-          </label>
+            <RangeField
+              id="image-margin"
+              label="Logo Margin (0–50px)"
+              min={0}
+              max={50}
+              step={1}
+              value={store.imageMargin}
+              display={`${store.imageMargin}px`}
+              onChange={store.setImageMargin}
+            />
+            <CheckboxField
+              checked={store.hideBackgroundDots}
+              onChange={store.setHideBackgroundDots}
+            >
+              Hide Background Dots Under Logo
+            </CheckboxField>
+          </>
+        )}
+      </Section>
 
-          {store.shadow.enabled && (
-            <div className="ml-6 flex flex-col gap-3 border-l-2 border-blue-100 pl-4">
-              <ColorField
-                id="shadow-color"
-                label="Shadow Color"
-                value={store.shadow.color}
-                onChange={(color) => store.setShadow({ ...store.shadow, color })}
-              />
-              <div className="flex flex-col gap-1">
-                <label htmlFor="shadow-opacity" className="text-sm font-medium text-gray-700">
-                  Opacity (0–1)
-                </label>
-                <div className="flex items-center gap-3">
-                  <input
-                    id="shadow-opacity"
-                    type="range"
-                    min={0}
-                    max={1}
-                    step={0.01}
-                    value={store.shadow.opacity}
-                    onChange={(e) => store.setShadow({ ...store.shadow, opacity: Number(e.target.value) })}
-                    className="flex-1"
-                  />
-                  <span className="w-12 text-right font-mono text-sm text-gray-500">
-                    {store.shadow.opacity.toFixed(2)}
-                  </span>
-                </div>
-              </div>
-              <div className="flex flex-col gap-1">
-                <label htmlFor="shadow-blur" className="text-sm font-medium text-gray-700">
-                  Blur (0–30)
-                </label>
-                <div className="flex items-center gap-3">
-                  <input
-                    id="shadow-blur"
-                    type="range"
-                    min={0}
-                    max={30}
-                    step={1}
-                    value={store.shadow.blur}
-                    onChange={(e) => store.setShadow({ ...store.shadow, blur: Number(e.target.value) })}
-                    className="flex-1"
-                  />
-                  <span className="w-12 text-right font-mono text-sm text-gray-500">
-                    {store.shadow.blur}
-                  </span>
-                </div>
-              </div>
-              <div className="flex flex-col gap-1">
-                <label htmlFor="shadow-offset-x" className="text-sm font-medium text-gray-700">
-                  Offset X (-20 to 20)
-                </label>
-                <div className="flex items-center gap-3">
-                  <input
-                    id="shadow-offset-x"
-                    type="range"
-                    min={-20}
-                    max={20}
-                    step={1}
-                    value={store.shadow.offsetX}
-                    onChange={(e) => store.setShadow({ ...store.shadow, offsetX: Number(e.target.value) })}
-                    className="flex-1"
-                  />
-                  <span className="w-12 text-right font-mono text-sm text-gray-500">
-                    {store.shadow.offsetX}
-                  </span>
-                </div>
-              </div>
-              <div className="flex flex-col gap-1">
-                <label htmlFor="shadow-offset-y" className="text-sm font-medium text-gray-700">
-                  Offset Y (-20 to 20)
-                </label>
-                <div className="flex items-center gap-3">
-                  <input
-                    id="shadow-offset-y"
-                    type="range"
-                    min={-20}
-                    max={20}
-                    step={1}
-                    value={store.shadow.offsetY}
-                    onChange={(e) => store.setShadow({ ...store.shadow, offsetY: Number(e.target.value) })}
-                    className="flex-1"
-                  />
-                  <span className="w-12 text-right font-mono text-sm text-gray-500">
-                    {store.shadow.offsetY}
-                  </span>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      </details>
+      <Section title="Effects">
+        <CheckboxField
+          checked={store.shadow.enabled}
+          onChange={(enabled) => store.setShadow({ ...store.shadow, enabled })}
+        >
+          Enable Drop Shadow
+        </CheckboxField>
 
-      <hr className="border-gray-100" />
+        {store.shadow.enabled && (
+          <div className="ml-3 flex flex-col gap-3 border-l-2 border-cobalt-200 pl-4">
+            <ColorField
+              id="shadow-color"
+              label="Shadow Color"
+              value={store.shadow.color}
+              onChange={(color) => store.setShadow({ ...store.shadow, color })}
+            />
+            <RangeField
+              id="shadow-opacity"
+              label="Opacity (0–1)"
+              min={0}
+              max={1}
+              step={0.01}
+              value={store.shadow.opacity}
+              display={store.shadow.opacity.toFixed(2)}
+              onChange={(opacity) => store.setShadow({ ...store.shadow, opacity })}
+            />
+            <RangeField
+              id="shadow-blur"
+              label="Blur (0–30)"
+              min={0}
+              max={30}
+              step={1}
+              value={store.shadow.blur}
+              display={String(store.shadow.blur)}
+              onChange={(blur) => store.setShadow({ ...store.shadow, blur })}
+            />
+            <RangeField
+              id="shadow-offset-x"
+              label="Offset X (-20 to 20)"
+              min={-20}
+              max={20}
+              step={1}
+              value={store.shadow.offsetX}
+              display={String(store.shadow.offsetX)}
+              onChange={(offsetX) => store.setShadow({ ...store.shadow, offsetX })}
+            />
+            <RangeField
+              id="shadow-offset-y"
+              label="Offset Y (-20 to 20)"
+              min={-20}
+              max={20}
+              step={1}
+              value={store.shadow.offsetY}
+              display={String(store.shadow.offsetY)}
+              onChange={(offsetY) => store.setShadow({ ...store.shadow, offsetY })}
+            />
+          </div>
+        )}
+      </Section>
 
-      {/* Error Correction */}
-      <details open>
-        <summary className="cursor-pointer select-none text-sm font-semibold text-gray-800 py-1">
-          Error Correction
-        </summary>
-        <div className="mt-3 pl-1">
-          <Select
-            label="Error Correction Level"
-            options={ERROR_CORRECTION_OPTIONS}
-            value={store.errorCorrectionLevel}
-            onChange={(e) => store.setErrorCorrectionLevel(e.target.value as ErrorCorrectionLevel)}
-          />
-        </div>
-      </details>
+      <Section title="Error Correction">
+        <Select
+          label="Error Correction Level"
+          options={ERROR_CORRECTION_OPTIONS}
+          value={store.errorCorrectionLevel}
+          onChange={(e) => store.setErrorCorrectionLevel(e.target.value as ErrorCorrectionLevel)}
+        />
+      </Section>
 
     </div>
   );

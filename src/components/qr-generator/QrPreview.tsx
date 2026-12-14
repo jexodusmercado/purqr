@@ -121,23 +121,25 @@ export function QrPreview() {
   return (
     <div
       style={{ width: `${PREVIEW_SIZE}px`, height: `${PREVIEW_SIZE}px` }}
-      className="relative flex-shrink-0"
+      className="qr-preview-scaler relative flex-shrink-0"
     >
       <div
         ref={containerRef}
         data-testid="qr-preview"
+        role={data ? 'img' : undefined}
+        aria-label={data ? 'QR code preview' : undefined}
         style={{ width: `${PREVIEW_SIZE}px`, height: `${PREVIEW_SIZE}px` }}
         className="absolute inset-0"
       />
       {!data && !renderError && (
-        <div className="absolute inset-0 flex items-center justify-center bg-gray-100 rounded text-center text-sm text-gray-500 px-4">
+        <div className="absolute inset-0 flex items-center justify-center rounded-sm border border-dashed border-armor-300 bg-armor-100 px-4 text-center text-sm text-ink-500">
           Enter a URL to generate a QR code
         </div>
       )}
       {renderError && (
         <div
           role="alert"
-          className="absolute inset-0 flex items-center justify-center bg-red-50 rounded text-center text-sm text-red-600 px-4"
+          className="absolute inset-0 flex items-center justify-center rounded-sm border border-crimson-100 bg-crimson-50 px-4 text-center text-sm text-crimson-700"
         >
           {renderError}
         </div>

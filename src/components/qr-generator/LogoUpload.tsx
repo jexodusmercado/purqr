@@ -12,7 +12,7 @@ const ACCEPTED_MIME_TYPES = [
   'image/gif',
 ];
 
-const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB
+const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024;
 
 export function LogoUpload() {
   const store = useQrStore();
@@ -55,7 +55,6 @@ export function LogoUpload() {
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (file) processFile(file);
-    // Reset input so the same file can be re-selected after removal
     e.target.value = '';
   }
 
@@ -69,7 +68,9 @@ export function LogoUpload() {
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-sm font-medium text-gray-700">Logo (optional)</span>
+      <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-500">
+        Logo (optional)
+      </span>
 
       {!hasLogo ? (
         <div
@@ -82,15 +83,15 @@ export function LogoUpload() {
           onDragLeave={() => setDragOver(false)}
           onDrop={handleDrop}
           className={[
-            'flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-6 text-center transition-colors',
+            'flex cursor-pointer flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed px-4 py-6 text-center transition-colors',
             dragOver
-              ? 'border-blue-400 bg-blue-50'
-              : 'border-gray-300 bg-gray-50 hover:border-gray-400 hover:bg-gray-100',
+              ? 'border-cobalt bg-cobalt-50'
+              : 'border-armor-300 bg-armor-50 hover:border-cobalt-300 hover:bg-cobalt-50/60',
           ].join(' ')}
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            className="h-8 w-8 text-gray-400"
+            className="h-8 w-8 text-cobalt"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -103,30 +104,30 @@ export function LogoUpload() {
               d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
             />
           </svg>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-ink-600">
             Drop logo here or{' '}
-            <span className="font-medium text-blue-600">click to browse</span>
+            <span className="font-semibold text-cobalt">click to browse</span>
           </p>
-          <p className="text-xs text-gray-400">PNG, JPEG, SVG, WebP, GIF · max 2 MB</p>
+          <p className="text-xs text-ink-400">PNG, JPEG, SVG, WebP, GIF · max 2 MB</p>
         </div>
       ) : (
-        <div className="flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3">
+        <div className="flex items-center gap-3 rounded-md border border-armor-300 bg-armor-50 p-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={store.logo}
             alt="Logo preview"
-            className="h-16 w-16 rounded object-contain border border-gray-200 bg-white"
+            className="h-16 w-16 rounded-sm border border-armor-200 bg-white object-contain"
           />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             {filename && (
-              <p className="truncate text-sm font-medium text-gray-700">{filename}</p>
+              <p className="truncate text-sm font-medium text-ink-700">{filename}</p>
             )}
-            <p className="text-xs text-gray-400">Error correction set to H for best scannability</p>
+            <p className="text-xs text-ink-400">Error correction set to H for best scannability</p>
           </div>
           <button
             type="button"
             onClick={handleRemove}
-            className="shrink-0 rounded px-2 py-1 text-sm text-red-600 hover:bg-red-50 hover:text-red-700"
+            className="shrink-0 rounded-md border border-crimson-100 bg-white px-2.5 py-1 text-sm font-medium text-crimson transition-colors hover:bg-crimson-50 hover:text-crimson-700"
           >
             Remove
           </button>
@@ -143,7 +144,7 @@ export function LogoUpload() {
       />
 
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="rounded-md border border-crimson-100 bg-crimson-50 px-3 py-2 text-xs font-medium text-crimson-700">
           {error}
         </p>
       )}

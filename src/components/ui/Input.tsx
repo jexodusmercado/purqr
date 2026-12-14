@@ -6,29 +6,52 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   helperText?: string;
 }
 
-export function Input({ label, error, helperText, className = '', id, ...props }: InputProps) {
+export function Input({
+  label,
+  error,
+  helperText,
+  className = '',
+  id,
+  'aria-describedby': ariaDescribedBy,
+  ...props
+}: InputProps) {
   const inputId = id ?? label?.toLowerCase().replace(/\s+/g, '-');
+  const messageId = error ? `${inputId}-error` : helperText ? `${inputId}-helper` : undefined;
+  const describedBy = [ariaDescribedBy, messageId].filter(Boolean).join(' ') || undefined;
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1.5">
       {label && (
-        <label htmlFor={inputId} className="text-sm font-medium text-gray-700">
+        <label
+          htmlFor={inputId}
+          className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-500"
+        >
           {label}
         </label>
       )}
       <input
         id={inputId}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
         className={[
-          'px-3 py-2 rounded-md border text-sm outline-none transition-colors',
+          'w-full px-3.5 py-2.5 rounded-md border bg-white text-sm text-ink placeholder:text-ink-300 outline-none transition-colors',
           error
-            ? 'border-red-500 focus:border-red-500 focus:ring-1 focus:ring-red-500'
-            : 'border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500',
+            ? 'border-crimson focus:border-crimson focus:ring-2 focus:ring-crimson/20'
+            : 'border-armor-300 hover:border-armor-400 focus:border-cobalt focus:ring-2 focus:ring-cobalt/20',
           className,
         ].join(' ')}
         {...props}
       />
-      {error && <p className="text-xs text-red-600">{error}</p>}
-      {!error && helperText && <p className="text-xs text-gray-500">{helperText}</p>}
+      {error && (
+        <p id={`${inputId}-error`} role="status" className="text-xs font-medium text-crimson-700">
+          {error}
+        </p>
+      )}
+      {!error && helperText && (
+        <p id={`${inputId}-helper`} role="status" className="text-xs text-ink-500">
+          {helperText}
+        </p>
+      )}
     </div>
   );
 }

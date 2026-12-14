@@ -6,6 +6,7 @@ import {
   gradientAngle,
   gradientById,
   openApp,
+  openSection,
   summarizePreview,
   summarizeSvgText,
 } from './helpers';
@@ -52,6 +53,7 @@ test.describe('Customize journey — control identity', () => {
   });
 
   test('every Design control has a unique id and accessible label, including all gradients', async ({ page }) => {
+    await openSection(page, 'Background');
     for (const section of GRADIENT_SECTIONS) {
       await page.getByLabel(`Use ${section.name} Gradient`, { exact: true }).check();
     }
@@ -126,6 +128,7 @@ test.describe('Customize journey — Preview follows Customization', () => {
   });
 
   test('background color, rounding, and QR shape update the Preview', async ({ page }) => {
+    await openSection(page, 'Background');
     await page.getByLabel('Background Color', { exact: true }).fill('#ffee00');
     await expect.poll(async () => (await summarizePreview(page)).background?.fill).toBe('#ffee00');
 
@@ -138,6 +141,7 @@ test.describe('Customize journey — Preview follows Customization', () => {
   });
 
   test('error correction level updates the Preview', async ({ page }) => {
+    await openSection(page, 'Error Correction');
     await page.getByLabel('Error Correction Level', { exact: true }).selectOption('L');
     await expect.poll(async () => (await summarizePreview(page)).dot?.childCount).toBe(237);
 
@@ -146,6 +150,7 @@ test.describe('Customize journey — Preview follows Customization', () => {
   });
 
   test('each gradient toggles on and off and uses its configured colors', async ({ page }) => {
+    await openSection(page, 'Background');
     for (const section of GRADIENT_SECTIONS) {
       await test.step(section.name, async () => {
         await page.getByLabel(`${section.name} Color`, { exact: true }).fill(section.flatColor);
@@ -195,6 +200,7 @@ test.describe('Customize journey — Preview follows Customization', () => {
   });
 
   test('rapid consecutive Customization changes settle on the final Design', async ({ page }) => {
+    await openSection(page, 'Background');
     const squareDotCount = (await summarizePreview(page)).dot?.childCount ?? 0;
 
     await page.getByLabel('Dot Style', { exact: true }).selectOption('dots');
@@ -219,7 +225,7 @@ test.describe('Customize journey — drop shadow', () => {
   test.beforeEach(async ({ page }) => {
     await openApp(page);
     await enterUrl(page);
-    await page.locator('summary', { hasText: 'Effects' }).click();
+    await openSection(page, 'Effects');
     await page.getByLabel('Enable Drop Shadow', { exact: true }).check();
     await expect.poll(async () => (await summarizePreview(page)).filter?.dropShadow).toBeTruthy();
   });
