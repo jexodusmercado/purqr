@@ -7,6 +7,7 @@ export const TEST_URL = 'https://example.com/purqr-e2e';
 export const PREVIEW = '[data-testid="qr-preview"]';
 
 export const LOGO_PNG = 'e2e/fixtures/logo.png';
+export const LOGO_JPEG = 'e2e/fixtures/logo.jpg';
 export const LOGO_SVG = 'e2e/fixtures/logo.svg';
 export const INVALID_TXT = 'e2e/fixtures/invalid.txt';
 export const INVALID_PNG = 'e2e/fixtures/invalid.png';
@@ -197,7 +198,7 @@ async function summarizeMarkup(page: Page, markup: string): Promise<SvgSummary> 
       if (!element) return {};
       return Object.fromEntries(Array.from(element.attributes).map((attr) => [attr.name, attr.value]));
     };
-    const directChildByClipPath = (needle: string): Element | null =>
+    const rectByClipPath = (needle: string): Element | null =>
       Array.from(svg.querySelectorAll('rect')).find(
         (child) => (child.getAttribute('clip-path') ?? '').includes(needle),
       ) ?? null;
@@ -215,11 +216,11 @@ async function summarizeMarkup(page: Page, markup: string): Promise<SvgSummary> 
     const dotClip = clipPathByNeedle('clip-path-dot-color');
     const cornerSquareClip = clipPathByNeedle('clip-path-corners-square-color');
     const cornerDotClip = clipPathByNeedle('clip-path-corners-dot-color');
-    const backgroundRect = directChildByClipPath('clip-path-background-color-');
+    const backgroundRect = rectByClipPath('clip-path-background-color-');
     const backgroundClip = clipPathByNeedle('clip-path-background-color-');
-    const dotRect = directChildByClipPath('clip-path-dot-color-');
-    const cornerSquareRect = directChildByClipPath('clip-path-corners-square-color-');
-    const cornerDotRect = directChildByClipPath('clip-path-corners-dot-color-');
+    const dotRect = rectByClipPath('clip-path-dot-color-');
+    const cornerSquareRect = rectByClipPath('clip-path-corners-square-color-');
+    const cornerDotRect = rectByClipPath('clip-path-corners-dot-color-');
     const filter = svg.querySelector('filter');
     const filteredGroup = Array.from(svg.children).find(
       (child) => child.tagName.toLowerCase() === 'g' && child.hasAttribute('filter'),
@@ -309,4 +310,9 @@ export async function summarizePreview(page: Page): Promise<SvgSummary> {
 
 export async function summarizeSvgText(page: Page, markup: string): Promise<SvgSummary> {
   return summarizeMarkup(page, markup);
+}
+
+export async function gradientById(page: Page, idPart: string) {
+  const info = await summarizePreview(page);
+  return info.gradients.find((gradient) => gradient.id.startsWith(idPart)) ?? null;
 }

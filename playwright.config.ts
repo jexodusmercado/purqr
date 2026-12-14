@@ -29,7 +29,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `sh -c 'test -f .next/BUILD_ID || pnpm build; exec pnpm exec next start -p ${PORT}'`,
+    command: `sh -c 'if [ -z "$PLAYWRIGHT_SKIP_BUILD" ]; then pnpm build; fi; exec pnpm exec next start -p ${PORT}'`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

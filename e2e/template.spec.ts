@@ -23,6 +23,7 @@ type TemplateExpectation = {
   backgroundColor: string;
   shape: 'square' | 'circle';
   shadow: boolean;
+  shadowConfig?: Record<string, string>;
   angle?: number;
 };
 
@@ -78,6 +79,13 @@ const TEMPLATES: TemplateExpectation[] = [
     backgroundColor: '#ffffff',
     shape: 'square',
     shadow: true,
+    shadowConfig: {
+      dx: '4',
+      dy: '4',
+      stdDeviation: '12',
+      'flood-color': '#000000',
+      'flood-opacity': '0.25',
+    },
   },
   {
     name: 'Neon',
@@ -98,6 +106,13 @@ const TEMPLATES: TemplateExpectation[] = [
     backgroundColor: '#1a0033',
     shape: 'square',
     shadow: true,
+    shadowConfig: {
+      dx: '0',
+      dy: '0',
+      stdDeviation: '20',
+      'flood-color': '#8800ff',
+      'flood-opacity': '0.5',
+    },
     angle: 135,
   },
   {

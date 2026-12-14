@@ -4,18 +4,45 @@ import {
   expectAngle,
   enterUrl,
   gradientAngle,
+  gradientById,
   openApp,
   summarizePreview,
   summarizeSvgText,
 } from './helpers';
 
+const GRADIENT_SECTIONS = [
+  {
+    name: 'Dot',
+    slug: 'dot',
+    flatColor: '#ff0000',
+    gradientPart: 'dot-color',
+    previewKey: 'dot',
+  },
+  {
+    name: 'Corner Square',
+    slug: 'corner-square',
+    flatColor: '#00ff00',
+    gradientPart: 'corners-square-color',
+    previewKey: 'cornerSquare',
+  },
+  {
+    name: 'Corner Dot',
+    slug: 'corner-dot',
+    flatColor: '#0000ff',
+    gradientPart: 'corners-dot-color',
+    previewKey: 'cornerDot',
+  },
+  {
+    name: 'Background',
+    slug: 'background',
+    flatColor: '#ffff00',
+    gradientPart: 'background-color',
+    previewKey: 'background',
+  },
+] as const;
+
 async function dotClip(page: Page) {
   return (await summarizePreview(page)).dot;
-}
-
-async function gradientById(page: Page, idPart: string) {
-  const info = await summarizePreview(page);
-  return info.gradients.find((gradient) => gradient.id.startsWith(idPart)) ?? null;
 }
 
 test.describe('Customize journey — control identity', () => {
@@ -24,12 +51,12 @@ test.describe('Customize journey — control identity', () => {
     await enterUrl(page);
   });
 
-  test('every style control has a unique id and accessible label, including all gradients', async ({ page }) => {
-    for (const section of ['Dot', 'Corner Square', 'Corner Dot', 'Background']) {
-      await page.getByLabel(`Use ${section} Gradient`, { exact: true }).check();
+  test('every Design control has a unique id and accessible label, including all gradients', async ({ page }) => {
+    for (const section of GRADIENT_SECTIONS) {
+      await page.getByLabel(`Use ${section.name} Gradient`, { exact: true }).check();
     }
 
-    const controlData = await page.getByTestId('style-panel').evaluate((root) => {
+    const controlData = await page.getByTestId('customization-panel').evaluate((root) => {
       const controls = Array.from(root.querySelectorAll<HTMLElement>('input, select, textarea')).filter(
         (control) => control.id,
       );
@@ -45,20 +72,13 @@ test.describe('Customize journey — control identity', () => {
 
     expect(new Set(controlData.ids).size).toBe(controlData.ids.length);
 
-    const sections = [
-      { name: 'Dot', prefix: 'dot' },
-      { name: 'Corner Square', prefix: 'corner-square' },
-      { name: 'Corner Dot', prefix: 'corner-dot' },
-      { name: 'Background', prefix: 'background' },
-    ];
-
-    for (const section of sections) {
+    for (const section of GRADIENT_SECTIONS) {
       const expectedLabels = [
-        { text: `Use ${section.name} Gradient`, target: `${section.prefix}-gradient-enabled` },
-        { text: `${section.name} Gradient Type`, target: `${section.prefix}-gradient-type` },
-        { text: `${section.name} Gradient Rotation (0–360°)`, target: `${section.prefix}-gradient-rotation` },
-        { text: `${section.name} Gradient Start Color`, target: `${section.prefix}-gradient-start-color` },
-        { text: `${section.name} Gradient End Color`, target: `${section.prefix}-gradient-end-color` },
+        { text: `Use ${section.name} Gradient`, target: `${section.slug}-gradient-enabled` },
+        { text: `${section.name} Gradient Type`, target: `${section.slug}-gradient-type` },
+        { text: `${section.name} Gradient Rotation (0–360°)`, target: `${section.slug}-gradient-rotation` },
+        { text: `${section.name} Gradient Start Color`, target: `${section.slug}-gradient-start-color` },
+        { text: `${section.name} Gradient End Color`, target: `${section.slug}-gradient-end-color` },
       ];
       for (const expected of expectedLabels) {
         expect(controlData.labels).toContainEqual(expected);
@@ -76,7 +96,7 @@ test.describe('Customize journey — Preview follows Customization', () => {
     await enterUrl(page);
   });
 
-  test('dot style and color update the Preview', async ({ page }) => {
+  test('dot type and color update the Preview', async ({ page }) => {
     await page.getByLabel('Dot Style', { exact: true }).selectOption('dots');
     await expect.poll(async () => (await dotClip(page))?.childTags).toContain('circle');
 
@@ -87,7 +107,7 @@ test.describe('Customize journey — Preview follows Customization', () => {
     await expect.poll(async () => (await dotClip(page))?.fill).toBe('#ff0000');
   });
 
-  test('corner square and corner dot styles and colors update the Preview', async ({ page }) => {
+  test('corner square and corner dot types and colors update the Preview', async ({ page }) => {
     await page.getByLabel('Corner Square Style', { exact: true }).selectOption('dot');
     await expect
       .poll(async () => (await summarizePreview(page)).cornerSquare?.childTags)
@@ -126,34 +146,9 @@ test.describe('Customize journey — Preview follows Customization', () => {
   });
 
   test('each gradient toggles on and off and uses its configured colors', async ({ page }) => {
-    const sections = [
-      { name: 'Dot', prefix: 'dot', flatLabel: 'Dot Color', flatColor: '#ff0000', gradientPart: 'dot-color' },
-      {
-        name: 'Corner Square',
-        prefix: 'corner-square',
-        flatLabel: 'Corner Square Color',
-        flatColor: '#00ff00',
-        gradientPart: 'corners-square-color',
-      },
-      {
-        name: 'Corner Dot',
-        prefix: 'corner-dot',
-        flatLabel: 'Corner Dot Color',
-        flatColor: '#0000ff',
-        gradientPart: 'corners-dot-color',
-      },
-      {
-        name: 'Background',
-        prefix: 'background',
-        flatLabel: 'Background Color',
-        flatColor: '#ffff00',
-        gradientPart: 'background-color',
-      },
-    ];
-
-    for (const section of sections) {
+    for (const section of GRADIENT_SECTIONS) {
       await test.step(section.name, async () => {
-        await page.getByLabel(section.flatLabel, { exact: true }).fill(section.flatColor);
+        await page.getByLabel(`${section.name} Color`, { exact: true }).fill(section.flatColor);
         await page.getByLabel(`Use ${section.name} Gradient`, { exact: true }).check();
 
         await expect
@@ -173,15 +168,7 @@ test.describe('Customize journey — Preview follows Customization', () => {
           .poll(async () => (await gradientById(page, section.gradientPart)) === null)
           .toBe(true);
         const info = await summarizePreview(page);
-        const fill =
-          section.name === 'Dot'
-            ? info.dot?.fill
-            : section.name === 'Corner Square'
-              ? info.cornerSquare?.fill
-              : section.name === 'Corner Dot'
-                ? info.cornerDot?.fill
-                : info.background?.fill;
-        expect(fill).toBe(section.flatColor);
+        expect(info[section.previewKey]?.fill).toBe(section.flatColor);
       });
     }
   });

@@ -9,6 +9,7 @@ import {
   expectAngle,
   extractPdfImage,
   gradientAngle,
+  gradientById,
   isRed,
   openApp,
   readPdfMediaBox,
@@ -16,10 +17,6 @@ import {
   summarizeSvgText,
 } from './helpers';
 
-async function gradientById(page: Page, idPart: string) {
-  const info = await summarizePreview(page);
-  return info.gradients.find((gradient) => gradient.id.startsWith(idPart)) ?? null;
-}
 
 test.describe('Export journey', () => {
   test.beforeEach(async ({ page }) => {
@@ -148,6 +145,43 @@ test.describe('Export journey', () => {
 
     await page.getByRole('button', { name: 'PNG', exact: true }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'PNG export failed' })).toBeVisible();
+  });
+
+  test('SVG, PDF, and Copy failures also show an error message', async ({ page }) => {
+    await test.step('SVG', async () => {
+      await page.evaluate(() => {
+        URL.createObjectURL = () => {
+          throw new Error('forced SVG failure');
+        };
+      });
+      await page.getByRole('button', { name: 'SVG', exact: true }).click();
+      await expect(page.getByRole('alert').filter({ hasText: 'SVG export failed' })).toBeVisible();
+    });
+
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'PDF', exact: true })).toBeEnabled();
+    await test.step('PDF', async () => {
+      await page.evaluate(() => {
+        HTMLCanvasElement.prototype.toBlob = () => {
+          throw new Error('forced PDF failure');
+        };
+      });
+      await page.getByRole('button', { name: 'PDF', exact: true }).click();
+      await expect(page.getByRole('alert').filter({ hasText: 'PDF export failed' })).toBeVisible();
+    });
+
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Copy', exact: true })).toBeEnabled();
+    await test.step('Copy', async () => {
+      await page.evaluate(() => {
+        Object.defineProperty(navigator.clipboard, 'write', {
+          configurable: true,
+          value: () => Promise.reject(new Error('forced clipboard failure')),
+        });
+      });
+      await page.getByRole('button', { name: 'Copy', exact: true }).click();
+      await expect(page.getByRole('alert').filter({ hasText: 'Copy failed' })).toBeVisible();
+    });
   });
 });
 

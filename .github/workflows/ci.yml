@@ -39,6 +39,13 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Upload Next.js build
+        uses: actions/upload-artifact@v4
+        with:
+          name: next-build
+          path: .next
+          retention-days: 1
+
       - name: Audit
         run: pnpm audit --audit-level=high
 
@@ -66,11 +73,16 @@ jobs:
       - name: Install Chromium
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: Build
-        run: pnpm build
+      - name: Download Next.js build
+        uses: actions/download-artifact@v4
+        with:
+          name: next-build
+          path: .next
 
       - name: E2E
         run: pnpm test:e2e
+        env:
+          PLAYWRIGHT_SKIP_BUILD: '1'
 
       - name: Upload Playwright artifacts
         if: failure()

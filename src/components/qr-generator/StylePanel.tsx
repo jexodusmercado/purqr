@@ -95,7 +95,6 @@ function ColorField({ id, label, value, onChange }: ColorFieldProps) {
 }
 
 interface GradientControlsProps {
-  idPrefix: string;
   label: string;
   gradient: GradientOptions | undefined;
   fallbackColor: string;
@@ -104,7 +103,6 @@ interface GradientControlsProps {
 }
 
 function GradientControls({
-  idPrefix,
   label,
   gradient,
   fallbackColor,
@@ -135,7 +133,7 @@ function GradientControls({
     <div className="flex flex-col gap-3">
       {!enabled && (
         <ColorField
-          id={`${idPrefix}-color`}
+          id={`${sectionSlug}-color`}
           label={label}
           value={fallbackColor}
           onChange={onColorChange}
@@ -203,7 +201,7 @@ export function StylePanel() {
   const store = useQrStore();
 
   return (
-    <div className="flex flex-col gap-3" data-testid="style-panel">
+    <div className="flex flex-col gap-3" data-testid="customization-panel">
 
       {/* Dot Style */}
       <details open>
@@ -218,7 +216,6 @@ export function StylePanel() {
             onChange={(e) => store.setDotType(e.target.value as DotType)}
           />
           <GradientControls
-            idPrefix="dot"
             label="Dot Color"
             gradient={store.dotGradient}
             fallbackColor={store.dotColor}
@@ -243,7 +240,6 @@ export function StylePanel() {
             onChange={(e) => store.setCornerSquareType(e.target.value as CornerSquareType)}
           />
           <GradientControls
-            idPrefix="corner-square"
             label="Corner Square Color"
             gradient={store.cornerSquareGradient}
             fallbackColor={store.cornerSquareColor}
@@ -257,7 +253,6 @@ export function StylePanel() {
             onChange={(e) => store.setCornerDotType(e.target.value as CornerDotType)}
           />
           <GradientControls
-            idPrefix="corner-dot"
             label="Corner Dot Color"
             gradient={store.cornerDotGradient}
             fallbackColor={store.cornerDotColor}
@@ -276,7 +271,6 @@ export function StylePanel() {
         </summary>
         <div className="mt-3 flex flex-col gap-4 pl-1">
           <GradientControls
-            idPrefix="background"
             label="Background Color"
             gradient={store.backgroundGradient}
             fallbackColor={store.backgroundColor}

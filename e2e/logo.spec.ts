@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import {
   INVALID_PNG,
   INVALID_TXT,
+  LOGO_JPEG,
   LOGO_PNG,
   LOGO_SVG,
   OVERSIZED_PNG,
@@ -30,6 +31,16 @@ test.describe('Logo journey', () => {
     expect(image.href).toContain('data:image/png');
     await expect(page.getByRole('img', { name: 'Logo preview' })).toBeVisible();
     await expect(page.getByText('logo.png', { exact: true })).toBeVisible();
+    await expect(page.getByLabel('Error Correction Level', { exact: true })).toHaveValue('H');
+  });
+
+  test('a valid JPEG logo renders in the Preview', async ({ page }) => {
+    await uploadLogo(page, LOGO_JPEG);
+
+    await expect.poll(async () => (await summarizePreview(page)).images.length).toBe(1);
+    const image = (await summarizePreview(page)).images[0];
+    expect(image.href).toContain('data:image/png');
+    await expect(page.getByText('logo.jpg', { exact: true })).toBeVisible();
     await expect(page.getByLabel('Error Correction Level', { exact: true })).toHaveValue('H');
   });
 

@@ -1,6 +1,6 @@
 import type { QrConfig, QrTemplate } from '../types/qr-options';
 
-const BASE_STYLE: Omit<QrConfig, 'data' | 'downloadSize' | 'logo' | 'errorCorrectionLevel'> = {
+const BASE_DESIGN: Omit<QrConfig, 'data' | 'downloadSize' | 'logo' | 'errorCorrectionLevel'> = {
   dotType: 'square',
   dotColor: '#000000',
   dotGradient: undefined,
@@ -20,8 +20,8 @@ const BASE_STYLE: Omit<QrConfig, 'data' | 'downloadSize' | 'logo' | 'errorCorrec
   shadow: { enabled: false, color: '#000000', opacity: 0.3, blur: 10, offsetX: 3, offsetY: 3 },
 };
 
-function overrides(style: Partial<QrConfig>): Partial<QrConfig> {
-  return { ...BASE_STYLE, ...style };
+function withBaseDesign(design: Partial<QrConfig>): Partial<QrConfig> {
+  return { ...BASE_DESIGN, ...design };
 }
 
 export const QR_TEMPLATES: QrTemplate[] = [
@@ -29,13 +29,13 @@ export const QR_TEMPLATES: QrTemplate[] = [
     id: 'classic',
     name: 'Classic',
     description: 'Clean black-on-white square QR with no effects.',
-    overrides: overrides({}),
+    overrides: withBaseDesign({}),
   },
   {
     id: 'rounded-modern',
     name: 'Rounded Modern',
     description: 'Smooth rounded dots with a sleek linear gradient.',
-    overrides: overrides({
+    overrides: withBaseDesign({
       dotType: 'rounded',
       dotColor: '#1a1aff',
       dotGradient: {
@@ -56,7 +56,7 @@ export const QR_TEMPLATES: QrTemplate[] = [
     id: 'sunset-gradient',
     name: 'Sunset Gradient',
     description: 'Warm orange-to-pink gradient with classy-rounded style.',
-    overrides: overrides({
+    overrides: withBaseDesign({
       dotType: 'classy-rounded',
       dotColor: '#ff6600',
       dotGradient: {
@@ -78,7 +78,7 @@ export const QR_TEMPLATES: QrTemplate[] = [
     id: 'ocean-dots',
     name: 'Ocean Dots',
     description: 'Blue dots gradient in a circular QR shape.',
-    overrides: overrides({
+    overrides: withBaseDesign({
       dotType: 'dots',
       dotColor: '#0099ff',
       dotGradient: {
@@ -101,7 +101,7 @@ export const QR_TEMPLATES: QrTemplate[] = [
     id: 'elegant-shadow',
     name: 'Elegant Shadow',
     description: 'Classy style with a subtle drop shadow for depth.',
-    overrides: overrides({
+    overrides: withBaseDesign({
       dotType: 'classy',
       dotColor: '#1a1a1a',
       cornerSquareType: 'square',
@@ -115,7 +115,7 @@ export const QR_TEMPLATES: QrTemplate[] = [
     id: 'neon',
     name: 'Neon',
     description: 'Bright neon green on dark background in circular form.',
-    overrides: overrides({
+    overrides: withBaseDesign({
       dotType: 'dots',
       dotColor: '#00ff88',
       cornerSquareType: 'dot',
@@ -130,7 +130,7 @@ export const QR_TEMPLATES: QrTemplate[] = [
     id: 'purple-glow',
     name: 'Purple Glow',
     description: 'Purple gradient with a glowing drop shadow.',
-    overrides: overrides({
+    overrides: withBaseDesign({
       dotType: 'rounded',
       dotColor: '#8800ff',
       dotGradient: {
@@ -153,7 +153,7 @@ export const QR_TEMPLATES: QrTemplate[] = [
     id: 'glossy-purple',
     name: 'Glossy Purple',
     description: 'Rounded glossy purple corners with radial gradients for a 3D look.',
-    overrides: overrides({
+    overrides: withBaseDesign({
       dotType: 'extra-rounded',
       dotColor: '#7C3AED',
       dotGradient: {
